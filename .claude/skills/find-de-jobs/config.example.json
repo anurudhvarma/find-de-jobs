@@ -1,0 +1,50 @@
+{
+  "_readme": "Copy to config.json (git-ignored) and adjust to your own search. jobs.py falls back to this file if config.json is missing.",
+
+  "keywords": [
+    "data engineer",
+    "databricks",
+    "analytics engineer"
+  ],
+  "_keywords_note": "LinkedIn keyword search is fuzzy: 'data engineer' already returns big data / platform / ETL roles. Each extra keyword x location x page is one more request and raises the chance of HTTP 429 rate limits.",
+
+  "experience": {
+    "candidate_years": 4,
+    "max_min_years": 5,
+    "min_max_years": 2,
+    "_note": "Drop a job if it asks for MORE than max_min_years minimum (e.g. '8+ years'), or if its range tops out BELOW min_max_years (e.g. '0-1 years'). Jobs with no stated years are kept."
+  },
+
+  "linkedin": {
+    "locations": [
+      "<City, State, Country>",
+      {"location": "<Country>", "workplace_types": [2]}
+    ],
+    "experience_levels": [3, 4],
+    "_note": "experience_levels: 1 Internship, 2 Entry, 3 Associate, 4 Mid-Senior, 5 Director, 6 Executive. workplace_types: 1 On-site, 2 Remote, 3 Hybrid."
+  },
+
+  "naukri": {
+    "search_urls": [
+      "https://www.naukri.com/{kw}-jobs-in-<city>?experience={years}&jobAge={days}&jobPostType=1&sort=f",
+      "https://www.naukri.com/{kw}-jobs?experience={years}&jobAge={days}&jobPostType=1&sort=f&wfhType=2"
+    ],
+    "keywords": ["data engineer"],
+    "max_pages_per_search": 3,
+    "_note": "{kw} = keyword with spaces as hyphens; <city> = Naukri city slug; {years} = your years of experience. jobPostType=1 = company jobs only (hides 'Consultant Jobs'); sort=f = newest first; jobAge in days (1, 3, 7). Page N: insert '-N' after the slug."
+  },
+
+  "time_window": "24h",
+  "max_pages_per_search": 2,
+
+  "title_must_include_any": ["data", "etl", "spark", "databricks", "snowflake", "pipeline", "analytics engineer", "bigquery", "airflow", "lakehouse", "elt"],
+  "title_exclude_any": ["intern", "internship", "trainee", "fresher", "trainer", "faculty", "teacher", "data entry", "sales", "scientist", "analyst", "director", "head of", "vice president", "principal", "manager", "data structures", "java", "full stack", "frontend", "tester", "test engineer", "qa "],
+
+  "company_allowlist": [],
+  "company_blocklist": [],
+  "_lists_note": "Add employers you have verified to company_allowlist, and agencies that spam to company_blocklist (dropped from results).",
+  "drop_blocklisted": true,
+
+  "csv_path": "jobs.csv",
+  "delay_seconds": [1.5, 3.5]
+}
