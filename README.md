@@ -50,9 +50,22 @@ python .claude/skills/find-de-jobs/scripts/jobs.py fill-details --shortlist 15
 python .claude/skills/find-de-jobs/scripts/jobs.py ingest-naukri naukri.txt  # export from naukri_extract.js
 python .claude/skills/find-de-jobs/scripts/jobs.py rescore                   # re-apply config/blocklist
 python .claude/skills/find-de-jobs/scripts/jobs.py mark-applied li_<id>      # after you've applied
+python .claude/skills/find-de-jobs/scripts/jobs.py set-status to_apply li_<id> # mark picks / skips
 python .claude/skills/find-de-jobs/scripts/jobs.py stats                     # applicant-band summary
 python .claude/skills/find-de-jobs/scripts/jobs.py export --top 15           # LinkedIn + Naukri sheets
 ```
+
+## Use it from other projects
+
+`jobs.py` can run from any folder: its data always stays in this project. Link the skill as a **user-level skill** so every Claude Code session can use it, for example from an application agent:
+
+```powershell
+New-Item -ItemType Junction -Path "$env:USERPROFILE\.claude\skills\find-de-jobs" -Target "<this-repo>\.claude\skills\find-de-jobs"
+```
+
+Companion projects:
+- **[job-application-agent](https://github.com/anurudhvarma/job-application-agent)** fills company-site application forms with a human review stop. Its `/job-pipeline` skill chains find-de-jobs → your pick → apply → applicant band.
+- **[job-fit-scorer](https://github.com/anurudhvarma/job-fit-scorer)** scores CV-to-job fit (0–100).
 
 ## Ground rules (by design)
 

@@ -9,7 +9,7 @@ Goal: surface **legitimate** data engineering roles that fit the user's **experi
 
 ## Files (all inside this skill folder)
 
-- `scripts/jobs.py` — one script with subcommands: `fetch` (LinkedIn), `ingest-naukri`, `mark-applied`, `stats`. Always run it from the **project root** (the folder that contains `.claude/`) so `jobs.csv` lands there.
+- `scripts/jobs.py` — one script with subcommands: `fetch` (LinkedIn), `fill-details`, `ingest-naukri`, `rescore`, `set-status`, `mark-applied`, `stats`, `export`. It can run from any folder: `jobs.csv` and `jobs_shortlist.xlsx` always live in the project that owns this skill. This lets the skill be linked as a user-level skill and driven by other skills (e.g. a job-pipeline skill).
 - `scripts/naukri_extract.js` — read-only snippet for a Naukri **search results** page.
 - `scripts/naukri_detail.js` — read-only snippet for a single Naukri **job** page (full description and applicant count).
 - `config.json` (git-ignored; copy from `config.example.json`) — keywords, locations, experience band, title include/exclude words, allow/blocklists, Naukri search URLs.
@@ -87,6 +87,10 @@ The first command re-reads the current LinkedIn top 15 for the poster and live a
 - Clickable links, your status and your applicant band
 
 The workbook is regenerated from `jobs.csv`, so the user's edits belong in the CSV. If either file is open in Excel, writing fails; ask the user to close it.
+
+## 7. Status updates from other skills
+
+`python .../jobs.py set-status <status> <job_id…> [--note "..."]` with statuses `to_apply`, `in_progress`, `skipped`, `interviewing`, `rejected`, `offer` or `withdrawn`. It won't overwrite an `applied` row unless `--force` is given. A pipeline uses it when the user picks a job, starts applying, or skips one. Recording an application always goes through `mark-applied`, so the band is captured.
 
 ## CSV
 

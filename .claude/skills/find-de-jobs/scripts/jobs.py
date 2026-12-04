@@ -35,7 +35,8 @@ from urllib.parse import urlencode
 import requests
 from bs4 import BeautifulSoup
 
-SKILL_DIR = Path(__file__).resolve().parent.parent
+SKILL_DIR = Path(__file__).resolve().parent.parent  # resolves links, so this is the real skill folder
+PROJECT_ROOT = SKILL_DIR.parents[2]                 # <project>/.claude/skills/find-de-jobs -> <project>
 LI_SEARCH = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search"
 LI_DETAIL = "https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{job_id}"
 HEADERS = {
@@ -79,8 +80,13 @@ def load_cfg(path: str | None) -> dict:
 
 
 def csv_path_from(cfg, override=None) -> Path:
-    p = Path(override or cfg.get("csv_path", "jobs.csv"))
-    return p if p.is_absolute() else Path.cwd() / p
+    """--csv is relative to the current folder; config's csv_path is relative to the
+    project that owns this skill. The skill can then be linked as a user-level skill
+    and run from any folder (e.g. by a job-pipeline skill) without scattering jobs.csv files."""
+    if override:
+        return Path(override).resolve()
+    p = Path(cfg.get("csv_path", "jobs.csv"))
+    return p if p.is_absolute() else PROJECT_ROOT / p
 
 
 # ------------------------------------------------------------------ CSV
@@ -674,6 +680,29 @@ def cmd_mark_applied(args):
                      indent=2, ensure_ascii=False))
 
 
+def cmd_set_status(args):
+    """Update status (and optionally append a note) for one or more jobs, e.g. when a
+    pipeline picks them (to_apply), starts one (in_progress) or skips one (skipped)."""
+    cfg = load_cfg(args.config)
+    path = csv_path_from(cfg, args.csv)
+    rows = load_csv(path)
+    done, missing = [], []
+    for raw in args.job_ids:
+        jid = raw if raw[:3] in ("li_", "nk_") else (f"li_{raw}" if f"li_{raw}" in rows else f"nk_{raw}")
+        if jid not in rows:
+            missing.append(raw)
+            continue
+        if rows[jid].get("status") == "applied" and args.status != "applied" and not args.force:
+            missing.append(f"{raw} (already applied; use --force)")
+            continue
+        rows[jid]["status"] = args.status
+        if args.note:
+            rows[jid]["notes"] = "; ".join(x for x in (rows[jid].get("notes", ""), args.note) if x)
+        done.append(jid)
+    save_csv(path, rows)
+    print(json.dumps({"updated": done, "not_updated": missing, "status": args.status}, indent=2))
+
+
 def cmd_stats(args):
     cfg = load_cfg(args.config)
     rows = [r for r in load_csv(csv_path_from(cfg, args.csv)).values() if r.get("status") == "applied"]
@@ -822,12 +851,17 @@ def main():
     m.add_argument("job_id")
     m.add_argument("--applicants", help="applicant count text as shown on the job page, read AFTER applying")
     m.add_argument("--applied-at", help="'YYYY-MM-DD HH:MM' if you applied earlier than now")
+    ss = sub.add_parser("set-status")
+    ss.add_argument("status", choices=["new", "to_apply", "in_progress", "skipped", "applied", "interviewing", "rejected", "offer", "withdrawn"])
+    ss.add_argument("job_ids", nargs="+")
+    ss.add_argument("--note")
+    ss.add_argument("--force", action="store_true")
     sub.add_parser("stats")
     ex = sub.add_parser("export")
     ex.add_argument("--top", type=int, default=15)
     ex.add_argument("--out")
     args = ap.parse_args()
-    {"fetch": cmd_fetch, "fill-details": cmd_fill_details, "rescore": cmd_rescore, "ingest-naukri": cmd_ingest_naukri, "mark-applied": cmd_mark_applied, "export": cmd_export,
+    {"fetch": cmd_fetch, "fill-details": cmd_fill_details, "rescore": cmd_rescore, "ingest-naukri": cmd_ingest_naukri, "mark-applied": cmd_mark_applied, "export": cmd_export, "set-status": cmd_set_status,
      "stats": cmd_stats}[args.cmd](args)
 
 
