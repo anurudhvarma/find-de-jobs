@@ -64,7 +64,7 @@ New-Item -ItemType Junction -Path "$env:USERPROFILE\.claude\skills\find-de-jobs"
 ```
 
 Companion projects:
-- **[job-application-agent](https://github.com/anurudhvarma/job-application-agent)** fills company-site application forms with a human review stop. Its `/job-pipeline` skill chains find-de-jobs → your pick → apply → applicant band.
+- **[job-apply-pipeline](https://github.com/anurudhvarma/job-apply-pipeline)** fills company-site application forms with a human review stop. Its `/job-pipeline` skill chains find-de-jobs → your pick → apply → applicant band.
 - **[job-fit-scorer](https://github.com/anurudhvarma/job-fit-scorer)** scores CV-to-job fit (0–100).
 
 ## Ground rules (by design)
